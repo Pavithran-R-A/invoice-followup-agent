@@ -1,0 +1,6 @@
+invoice_id,client_name,amount,currency,due_date,paid
+INV-1042,Meera Stores,12500,INR,2026-12-20,false
+INV-1043,Kumar Traders,4800,INR,2026-12-29,false
+INV-1044,Anitha Textiles,21000,INR,2027-01-05,true
+INV-1045,Ravi Electronics,7300,INR,2027-01-10,false
+INV-BAD,Broken Row,not-a-number,INR,2026-12-01,false

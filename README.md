@@ -60,3 +60,5 @@ reported with line numbers, never guessed). Demo entry point added so
 Critic pass 29 Dec 15:54 IST: non-finite amounts (nan/inf), non-letter
 currency, blank names, compact/impossible dates now block drafting;
 semantically corrupt checkpoint records recover clean. Tests extended.
+
+CSV demo 29 Dec 16:09 IST: `python3 run_csv.py` runs sample_invoices.csv (overdue/due-today/upcoming/paid + 1 rejected bad row), drafts only, sent=0; `--approve` simulates human approval. test_run_csv.py PASS.
