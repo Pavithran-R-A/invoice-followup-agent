@@ -56,3 +56,7 @@ as `.corrupt`, run recovers clean), and `csv_import.py` strict CSV import
 reported with line numbers, never guessed). Demo entry point added so
 `python3 agent_core.py` shows classification + approval gate holding
 (nothing sent without approval).
+
+Critic pass 29 Dec 15:54 IST: non-finite amounts (nan/inf), non-letter
+currency, blank names, compact/impossible dates now block drafting;
+semantically corrupt checkpoint records recover clean. Tests extended.

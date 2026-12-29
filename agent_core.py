@@ -7,7 +7,7 @@ after every step, resume is idempotent, sending requires human approval.
 Grounding: every drafted message may only use fields present in the invoice
 record; missing fields block drafting instead of being invented.
 """
-import json, os, hashlib
+import json, os, hashlib, math, re
 from datetime import date
 
 REQUIRED = ("invoice_id", "client_name", "amount", "currency", "due_date")
@@ -34,19 +34,26 @@ class Checkpoint:
 
 def validate(inv, today):
     """Return list of problems; empty = safe to draft from. Never guess/fix data."""
-    problems = [f"missing {f}" for f in REQUIRED if inv.get(f) in (None, "")]
+    problems = [f"missing {f}" for f in REQUIRED
+                if inv.get(f) is None or (isinstance(inv.get(f), str) and not inv[f].strip())]
     if problems: return problems
-    try:
-        amt = float(str(inv["amount"]).replace(",", ""))
-        if amt <= 0: problems.append("amount must be > 0")
-    except ValueError:
+    if isinstance(inv["amount"], bool):
         problems.append("amount not numeric")
+    else:
+        try:
+            amt = float(str(inv["amount"]).replace(",", ""))
+            if not math.isfinite(amt): problems.append("amount must be finite")
+            elif amt <= 0: problems.append("amount must be > 0")
+        except ValueError:
+            problems.append("amount not numeric")
     for label, val in (("due_date", inv["due_date"]), ("today", today)):
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(val)):
+            problems.append(f"{label} not YYYY-MM-DD date: {val!r}"); continue
         try: date.fromisoformat(str(val))
-        except ValueError: problems.append(f"{label} not ISO date: {val!r}")
+        except ValueError: problems.append(f"{label} not a real date: {val!r}")
     if "paid" in inv and not isinstance(inv["paid"], bool):
         problems.append("paid must be true/false, not text")
-    if len(str(inv["currency"]).strip()) != 3:
+    if not re.fullmatch(r"[A-Za-z]{3}", str(inv["currency"]).strip()):
         problems.append("currency must be a 3-letter code")
     return problems
 
@@ -76,7 +83,11 @@ def run(inv, today, ckpt_path, approve=False, stop_after=None, sent=None):
     sent = sent if sent is not None else []
     ck = Checkpoint(ckpt_path)
     key = fingerprint(inv)
-    rec = ck.state.setdefault(key, {"done": [], "invoice_id": inv.get("invoice_id")})
+    rec = ck.state.get(key)
+    if not isinstance(rec, dict) or not isinstance(rec.get("done"), list) \
+            or not all(isinstance(x, str) for x in rec["done"]):
+        rec = {"done": [], "invoice_id": inv.get("invoice_id")}
+        ck.state[key] = rec
     for step in STEPS:
         if step in rec["done"]:
             continue

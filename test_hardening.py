@@ -18,4 +18,16 @@ r=run(base,T,ck,approve=False); assert r["status"]=="awaiting_approval", r
 assert os.path.exists(ck+".corrupt")
 sent=[]; r=run(base,T,ck,approve=True,sent=sent); assert r["status"]=="completed" and len(sent)==1
 r=run(base,T,ck,approve=True,sent=sent); assert len(sent)==1  # idempotent re-run
+# critic pass 29Dec15:54: non-finite amounts, fake currency, blank names,
+# compact dates (string-compare unsafe) must all block, never draft
+for bad in ({**base,"amount":"nan"},{**base,"amount":"inf"},{**base,"amount":True},
+            {**base,"currency":"123"},{**base,"client_name":"   "},
+            {**base,"due_date":"20261220"},{**base,"due_date":"2026-02-30"}):
+    assert validate(bad,T), bad
+# semantically corrupt checkpoint record (valid JSON, wrong shape) recovers
+import json as _j
+from agent_core import fingerprint
+d2=tempfile.mkdtemp(); ck2=os.path.join(d2,"ck.json")
+_j.dump({fingerprint(base): {"done": "send"}}, open(ck2,"w"))
+r=run(base,T,ck2,approve=False); assert r["status"]=="awaiting_approval", r
 print("ALL HARDENING TESTS PASS")
