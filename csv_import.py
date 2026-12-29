@@ -13,6 +13,8 @@ def parse_csv(text, today):
     if not reader.fieldnames or not need.issubset({h.strip() for h in reader.fieldnames}):
         return [], [f"header must include {sorted(need)}, got {reader.fieldnames}"]
     for n, raw in enumerate(reader, start=2):
+        if raw.get(None):  # more fields than header: malformed row, never guess
+            errors.append(f"line {n}: extra fields {raw[None]!r} beyond header"); continue
         inv = {k.strip(): (v.strip() if isinstance(v,str) else v) for k,v in raw.items() if k}
         p = str(inv.get("paid","")).lower()
         if p in TRUE: inv["paid"] = True

@@ -92,6 +92,19 @@ def run(inv, today, ckpt_path, approve=False, stop_after=None, sent=None):
             or not all(isinstance(x, str) for x in rec["done"]):
         rec = {"done": [], "invoice_id": inv.get("invoice_id")}
         ck.state[key] = rec
+    # Repair inconsistent/corrupt records instead of crashing or trusting them:
+    # a step marked done whose output is missing must be redone.
+    if "draft" in rec["done"] and not rec.get("draft"):
+        rec["done"] = [x for x in rec["done"] if x not in ("draft", "await_approval", "send", "log")]
+        rec.pop("approved", None); rec.pop("sent", None)
+    if "send" in rec["done"] and not rec.get("sent"):
+        rec["done"] = [x for x in rec["done"] if x not in ("send", "log")]
+    # Date moved since classification (stop/resume across days): a stale
+    # "upcoming" draft must not be sent once the invoice is overdue.
+    if "classify" in rec["done"] and "send" not in rec["done"] \
+            and not validate(inv, today) and rec.get("kind") != classify(inv, today):
+        rec["done"] = [x for x in rec["done"] if x not in ("classify", "draft", "await_approval")]
+        for f in ("kind", "draft", "approved"): rec.pop(f, None)
     for step in STEPS:
         if step in rec["done"]:
             continue
