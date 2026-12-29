@@ -62,3 +62,5 @@ currency, blank names, compact/impossible dates now block drafting;
 semantically corrupt checkpoint records recover clean. Tests extended.
 
 CSV demo 29 Dec 16:09 IST: `python3 run_csv.py` runs sample_invoices.csv (overdue/due-today/upcoming/paid + 1 rejected bad row), drafts only, sent=0; `--approve` simulates human approval. test_run_csv.py PASS.
+
+Critic pass 2, 29 Dec 16:24 IST: Excel BOM CSVs parse (utf-8-sig), checkpoint save creates missing dirs + fsync before atomic replace, corrupt all-done checkpoint without kind completes instead of crashing. test_critic2.py PASS.

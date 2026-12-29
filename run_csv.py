@@ -11,7 +11,7 @@ def main(argv):
     args = [a for a in argv if a != "--approve"]
     path = args[0] if args else "sample_invoices.csv"
     today = args[1] if len(args) > 1 else "2026-12-29"
-    rows, errors = parse_csv(open(path).read(), today)
+    rows, errors = parse_csv(open(path, encoding="utf-8-sig").read(), today)
     for e in errors: print("REJECTED", e)
     ckpt = os.path.join(tempfile.mkdtemp(), "csv-checkpoint.json")
     sent, counts = [], Counter()

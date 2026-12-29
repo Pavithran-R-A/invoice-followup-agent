@@ -28,8 +28,12 @@ class Checkpoint:
                 os.replace(path, path + ".corrupt")  # preserve evidence, start clean
                 self.state = {}
     def save(self):
+        parent = os.path.dirname(os.path.abspath(self.path))
+        os.makedirs(parent, exist_ok=True)
         tmp = self.path + ".tmp"
-        json.dump(self.state, open(tmp, "w"), indent=1)
+        with open(tmp, "w") as f:
+            json.dump(self.state, f, indent=1)
+            f.flush(); os.fsync(f.fileno())
         os.replace(tmp, self.path)  # atomic: a stop mid-write keeps last good state
 
 def validate(inv, today):
@@ -120,7 +124,7 @@ def run(inv, today, ckpt_path, approve=False, stop_after=None, sent=None):
         ck.save()  # checkpoint after EVERY step: stop-anywhere safe
         if stop_after == step:
             return {"status": f"stopped_after_{step}"}
-    return {"status": "completed", "kind": rec["kind"], "sent": rec.get("sent", False)}
+    return {"status": "completed", "kind": rec.get("kind") or classify(inv, today), "sent": rec.get("sent", False)}
 
 DEMO_INVOICES = [
     {"invoice_id": "INV-1042", "client_name": "Meera Stores", "amount": 12500,

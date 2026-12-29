@@ -8,7 +8,7 @@ TRUE = {"true","yes","1"}; FALSE = {"false","no","0",""}
 
 def parse_csv(text, today):
     rows, errors, seen = [], [], {}
-    reader = csv.DictReader(io.StringIO(text))
+    reader = csv.DictReader(io.StringIO(text.lstrip("\ufeff")))
     need = {"invoice_id","client_name","amount","currency","due_date"}
     if not reader.fieldnames or not need.issubset({h.strip() for h in reader.fieldnames}):
         return [], [f"header must include {sorted(need)}, got {reader.fieldnames}"]
