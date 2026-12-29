@@ -63,8 +63,9 @@ def validate(inv, today):
     if isinstance(inv["amount"], bool) or not isinstance(inv["amount"], (int, float, str)):
         problems.append("amount not numeric")
     elif isinstance(inv["amount"], str) and not re.fullmatch(
-            r"\d{1,3}(,\d{3})*(\.\d+)?|\d+(\.\d+)?", inv["amount"].strip()):
-        # reject "1_000", "1e5", "+5", ".5": float() accepts them, a client
+            r"[0-9]{1,3}(,[0-9]{3})+(\.[0-9]+)?|[0-9]{1,2}(,[0-9]{2})+,[0-9]{3}(\.[0-9]+)?|[0-9]+(\.[0-9]+)?", inv["amount"].strip()):
+        # accept Western (12,500) and Indian lakh (12,34,567) grouping; reject
+        # "1_000", "1e5", "+5", ".5", non-ASCII digits: float() accepts them, a client
         # reading the draft would not recognise them as the invoice amount
         problems.append("amount not a plain number")
     else:
@@ -72,6 +73,9 @@ def validate(inv, today):
             amt = float(str(inv["amount"]).replace(",", ""))
             if not math.isfinite(amt): problems.append("amount must be finite")
             elif amt <= 0: problems.append("amount must be > 0")
+            elif abs(amt - round(amt, 2)) > 1e-9 or round(amt, 2) == 0:
+                # sub-paise amounts draft as a different (or 0.00) figure
+                problems.append("amount must be exact to 2 decimal places")
         except ValueError:
             problems.append("amount not numeric")
     for label, val in (("due_date", inv["due_date"]), ("today", today)):

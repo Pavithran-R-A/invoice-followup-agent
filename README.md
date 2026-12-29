@@ -16,6 +16,7 @@ python3 test_run_csv.py      # CSV demo tests
 python3 test_critic2.py      # BOM CSV / checkpoint recovery tests
 python3 test_critic3.py      # stale-kind resume / corrupt-record repair tests
 python3 test_critic4.py      # duplicate-send / paid-rerun / resume-validation tests
+python3 test_critic5.py      # Indian lakh grouping / sub-paise / stop-at-every-step tests
 ```
 Pure Python 3 stdlib, no API keys, no network.
 
@@ -73,3 +74,5 @@ Critic pass 2, 29 Dec 16:24 IST: Excel BOM CSVs parse (utf-8-sig), checkpoint sa
 Critic pass 3, 29 Dec 2026: stale-kind resume invalidates classify/draft/approval when an invoice's kind changes before send (no stale "upcoming" draft after it turns overdue); corrupt checkpoint draft/send records are repaired and redone instead of crashing; CSV rows with extra fields beyond the header are rejected with a line error. test_critic3.py PASS.
 
 Critic pass 4, 29 Dec 2026: same invoice in a different representation (12500 vs "12,500.00", inr vs INR) maps to one checkpoint record, and an invoice_id already sent under another record never sends twice; paid-invoice rerun returns paid_no_action instead of crashing; validation runs on every resume (malformed today blocks, never sends); corrupt approval/kind records are repaired; strict amount format (no 1_000/1e5), control characters in text fields rejected; CSV duplicate headers and short rows rejected clearly. test_critic4.py PASS.
+
+Critic pass 5, 29 Dec 2026: Indian lakh grouping (12,34,567) accepted alongside Western grouping, malformed grouping and non-ASCII digits rejected; sub-paise amounts (0.001, 10.999) blocked instead of drafting a rounded/0.00 figure; stop-after-every-step then resume verified to complete with exactly one send. test_critic5.py PASS.
