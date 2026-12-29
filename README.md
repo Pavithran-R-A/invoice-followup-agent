@@ -10,6 +10,7 @@ on a new task it resumes and finishes without duplicate sends.
 ```sh
 python3 agent_core.py        # demo run on seeded invoices
 python3 test_agent_core.py   # ALL TESTS PASS expected
+python3 test_hardening.py    # ALL HARDENING TESTS PASS expected
 ```
 Pure Python 3 stdlib, no API keys, no network.
 
@@ -46,3 +47,12 @@ when `FI_API_KEY` + `FI_SECRET_KEY` are set in the environment (keys from
 Future AGI Build > Keys; never committed). Without keys, nothing is exported.
 Screenshot plan for submission: Omega eval output, local-trace-eval scores,
 approval-gate + resume demo frames.
+
+## Hardening merged 29 Dec 2026
+Strict validation (amount > 0 numeric, ISO dates, 3-letter currency,
+`paid` must be boolean not text), corrupt-checkpoint recovery (preserved
+as `.corrupt`, run recovers clean), and `csv_import.py` strict CSV import
+(header check, duplicate `invoice_id` rejected with line numbers, bad rows
+reported with line numbers, never guessed). Demo entry point added so
+`python3 agent_core.py` shows classification + approval gate holding
+(nothing sent without approval).

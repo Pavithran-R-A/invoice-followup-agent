@@ -1,0 +1,26 @@
+"""CSV import for invoice follow-up agent: strict, no invented fields.
+Expected header: invoice_id,client_name,amount,currency,due_date,paid
+paid accepts true/false/yes/no/1/0 (case-insensitive); anything else is an error row."""
+import csv, io
+from agent_core import validate
+
+TRUE = {"true","yes","1"}; FALSE = {"false","no","0",""}
+
+def parse_csv(text, today):
+    rows, errors, seen = [], [], {}
+    reader = csv.DictReader(io.StringIO(text))
+    need = {"invoice_id","client_name","amount","currency","due_date"}
+    if not reader.fieldnames or not need.issubset({h.strip() for h in reader.fieldnames}):
+        return [], [f"header must include {sorted(need)}, got {reader.fieldnames}"]
+    for n, raw in enumerate(reader, start=2):
+        inv = {k.strip(): (v.strip() if isinstance(v,str) else v) for k,v in raw.items() if k}
+        p = str(inv.get("paid","")).lower()
+        if p in TRUE: inv["paid"] = True
+        elif p in FALSE: inv["paid"] = False
+        else: errors.append(f"line {n}: paid value {p!r} not recognised"); continue
+        problems = validate(inv, today)
+        if problems: errors.append(f"line {n}: {'; '.join(problems)}"); continue
+        if inv["invoice_id"] in seen:
+            errors.append(f"line {n}: duplicate invoice_id {inv['invoice_id']} (first line {seen[inv['invoice_id']]})"); continue
+        seen[inv["invoice_id"]] = n; rows.append(inv)
+    return rows, errors

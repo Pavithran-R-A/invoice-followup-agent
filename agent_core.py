@@ -8,6 +8,7 @@ Grounding: every drafted message may only use fields present in the invoice
 record; missing fields block drafting instead of being invented.
 """
 import json, os, hashlib
+from datetime import date
 
 REQUIRED = ("invoice_id", "client_name", "amount", "currency", "due_date")
 STEPS = ("validate", "classify", "draft", "await_approval", "send", "log")
@@ -18,11 +19,36 @@ def fingerprint(inv):
 class Checkpoint:
     def __init__(self, path):
         self.path = path
-        self.state = json.load(open(path)) if os.path.exists(path) else {}
+        self.state = {}
+        if os.path.exists(path):
+            try:
+                self.state = json.load(open(path))
+                if not isinstance(self.state, dict): raise ValueError("checkpoint not a dict")
+            except (ValueError, OSError):
+                os.replace(path, path + ".corrupt")  # preserve evidence, start clean
+                self.state = {}
     def save(self):
         tmp = self.path + ".tmp"
         json.dump(self.state, open(tmp, "w"), indent=1)
         os.replace(tmp, self.path)  # atomic: a stop mid-write keeps last good state
+
+def validate(inv, today):
+    """Return list of problems; empty = safe to draft from. Never guess/fix data."""
+    problems = [f"missing {f}" for f in REQUIRED if inv.get(f) in (None, "")]
+    if problems: return problems
+    try:
+        amt = float(str(inv["amount"]).replace(",", ""))
+        if amt <= 0: problems.append("amount must be > 0")
+    except ValueError:
+        problems.append("amount not numeric")
+    for label, val in (("due_date", inv["due_date"]), ("today", today)):
+        try: date.fromisoformat(str(val))
+        except ValueError: problems.append(f"{label} not ISO date: {val!r}")
+    if "paid" in inv and not isinstance(inv["paid"], bool):
+        problems.append("paid must be true/false, not text")
+    if len(str(inv["currency"]).strip()) != 3:
+        problems.append("currency must be a 3-letter code")
+    return problems
 
 def classify(inv, today):
     """today/due_date are ISO dates; string compare is valid for ISO format."""
@@ -55,9 +81,9 @@ def run(inv, today, ckpt_path, approve=False, stop_after=None, sent=None):
         if step in rec["done"]:
             continue
         if step == "validate":
-            missing = [f for f in REQUIRED if not inv.get(f)]
-            if missing:
-                rec["blocked"] = f"missing {missing}"; ck.save()
+            problems = validate(inv, today)
+            if problems:
+                rec["blocked"] = "; ".join(problems); ck.save()
                 return {"status": "blocked", "reason": rec["blocked"]}
         elif step == "classify":
             rec["kind"] = classify(inv, today)
@@ -84,3 +110,24 @@ def run(inv, today, ckpt_path, approve=False, stop_after=None, sent=None):
         if stop_after == step:
             return {"status": f"stopped_after_{step}"}
     return {"status": "completed", "kind": rec["kind"], "sent": rec.get("sent", False)}
+
+DEMO_INVOICES = [
+    {"invoice_id": "INV-1042", "client_name": "Meera Stores", "amount": 12500,
+     "currency": "INR", "due_date": "2026-12-20"},
+    {"invoice_id": "INV-1043", "client_name": "Kumar Traders", "amount": 4800,
+     "currency": "INR", "due_date": "2026-12-29"},
+    {"invoice_id": "INV-1044", "client_name": "Anitha Textiles", "amount": 21000,
+     "currency": "INR", "due_date": "2027-01-05", "paid": True},
+]
+
+if __name__ == "__main__":
+    import sys, tempfile
+    today = sys.argv[1] if len(sys.argv) > 1 else "2026-12-29"
+    ckpt = os.path.join(tempfile.mkdtemp(), "demo-checkpoint.json")
+    sent = []
+    for inv in DEMO_INVOICES:
+        result = run(inv, today, ckpt, approve=False, sent=sent)
+        print(inv["invoice_id"], result["status"])
+        if result.get("draft"):
+            print("  draft (awaiting approval, not sent):", result["draft"])
+    print(f"sent={len(sent)} (approval gate held; nothing sent without approval)")
