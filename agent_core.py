@@ -14,7 +14,21 @@ REQUIRED = ("invoice_id", "client_name", "amount", "currency", "due_date")
 STEPS = ("validate", "classify", "draft", "await_approval", "send", "log")
 
 def fingerprint(inv):
-    return hashlib.sha256(json.dumps(inv, sort_keys=True).encode()).hexdigest()[:16]
+    # Canonicalise so the same invoice in a different representation
+    # (12500 vs "12,500" vs "12500.00", "inr" vs "INR", paid absent vs
+    # False) maps to one checkpoint record and can never send twice.
+    canon = {}
+    for k, v in inv.items():
+        if k == "amount":
+            try: v = ("%.2f" % float(str(v).replace(",", "")))
+            except (ValueError, TypeError): v = str(v)
+        elif k == "currency":
+            v = str(v).strip().upper()
+        elif isinstance(v, str):
+            v = v.strip()
+        canon[k] = v
+    canon.setdefault("paid", False)
+    return hashlib.sha256(json.dumps(canon, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 class Checkpoint:
     def __init__(self, path):
@@ -41,8 +55,18 @@ def validate(inv, today):
     problems = [f"missing {f}" for f in REQUIRED
                 if inv.get(f) is None or (isinstance(inv.get(f), str) and not inv[f].strip())]
     if problems: return problems
-    if isinstance(inv["amount"], bool):
+    for f in ("invoice_id", "client_name", "currency", "due_date"):
+        if not isinstance(inv[f], str):
+            problems.append(f"{f} must be text")
+        elif any(ord(c) < 32 or ord(c) == 127 for c in inv[f]):
+            problems.append(f"{f} must not contain control characters")
+    if isinstance(inv["amount"], bool) or not isinstance(inv["amount"], (int, float, str)):
         problems.append("amount not numeric")
+    elif isinstance(inv["amount"], str) and not re.fullmatch(
+            r"\d{1,3}(,\d{3})*(\.\d+)?|\d+(\.\d+)?", inv["amount"].strip()):
+        # reject "1_000", "1e5", "+5", ".5": float() accepts them, a client
+        # reading the draft would not recognise them as the invoice amount
+        problems.append("amount not a plain number")
     else:
         try:
             amt = float(str(inv["amount"]).replace(",", ""))
@@ -78,8 +102,9 @@ def draft(inv, kind):
     tone = {"overdue": "a gentle reminder that payment is now overdue",
             "due_today": "a reminder that payment is due today",
             "upcoming": "an advance note ahead of the due date"}[kind]
-    return (f"Hi {inv['client_name']}, this is {tone} for invoice "
-            f"{inv['invoice_id']} of {inv['currency']} {inv['amount']}, "
+    amt = float(str(inv["amount"]).replace(",", ""))
+    return (f"Hi {str(inv['client_name']).strip()}, this is {tone} for invoice "
+            f"{inv['invoice_id']} of {str(inv['currency']).strip().upper()} {amt:.2f}, "
             f"due {inv['due_date']}. Please let us know if anything is unclear.")
 
 def run(inv, today, ckpt_path, approve=False, stop_after=None, sent=None):
@@ -92,8 +117,18 @@ def run(inv, today, ckpt_path, approve=False, stop_after=None, sent=None):
             or not all(isinstance(x, str) for x in rec["done"]):
         rec = {"done": [], "invoice_id": inv.get("invoice_id")}
         ck.state[key] = rec
+    # A paid invoice legitimately has no draft: never let the repair below
+    # strip its steps and re-draft it (that crashed with KeyError 'paid').
+    if rec.get("kind") == "paid" and not rec.get("sent"):
+        return {"status": "paid_no_action"}  # paid: no action, whatever today says
     # Repair inconsistent/corrupt records instead of crashing or trusting them:
     # a step marked done whose output is missing must be redone.
+    if "classify" in rec["done"] and rec.get("kind") not in ("overdue", "due_today", "upcoming", "paid") \
+            and "send" not in rec["done"]:
+        rec["done"] = [x for x in rec["done"] if x not in ("classify", "draft", "await_approval")]
+        for f in ("kind", "draft", "approved"): rec.pop(f, None)
+    if "await_approval" in rec["done"] and not rec.get("approved") and "send" not in rec["done"]:
+        rec["done"] = [x for x in rec["done"] if x != "await_approval"]
     if "draft" in rec["done"] and not rec.get("draft"):
         rec["done"] = [x for x in rec["done"] if x not in ("draft", "await_approval", "send", "log")]
         rec.pop("approved", None); rec.pop("sent", None)
@@ -105,6 +140,20 @@ def run(inv, today, ckpt_path, approve=False, stop_after=None, sent=None):
             and not validate(inv, today) and rec.get("kind") != classify(inv, today):
         rec["done"] = [x for x in rec["done"] if x not in ("classify", "draft", "await_approval")]
         for f in ("kind", "draft", "approved"): rec.pop(f, None)
+    # Validate on every resume, not only the first run: a stop/resume with
+    # a malformed "today" must block, never classify by string compare.
+    if "send" not in rec["done"]:
+        problems = validate(inv, today)
+        if problems:
+            rec["blocked"] = "; ".join(problems); ck.save()
+            return {"status": "blocked", "reason": rec["blocked"]}
+        rec.pop("blocked", None)
+    # Same invoice_id already sent under another record (representation
+    # change / older checkpoint format): never send a second follow-up.
+    if "send" not in rec["done"] and any(
+            isinstance(r, dict) and r.get("sent") and r.get("invoice_id") == inv.get("invoice_id")
+            for k2, r in ck.state.items() if k2 != key):
+        return {"status": "already_sent", "kind": rec.get("kind")}
     for step in STEPS:
         if step in rec["done"]:
             continue
@@ -128,7 +177,7 @@ def run(inv, today, ckpt_path, approve=False, stop_after=None, sent=None):
         elif step == "send":
             if not rec.get("approved"):
                 raise RuntimeError("send without approval")
-            if key not in [s["key"] for s in sent]:  # idempotent send
+            if key not in [s.get("key") for s in sent if isinstance(s, dict)]:  # idempotent send
                 sent.append({"key": key, "to": inv["client_name"], "body": rec["draft"]})
             rec["sent"] = True
         elif step == "log":
