@@ -1,0 +1,26 @@
+{
+  "name": "invoice-followup-agent",
+  "version": "1.0.0",
+  "description": "Agent that chases unpaid invoices end to end: validates records, classifies paid / overdue / due-today / upcoming, drafts grounded reminder messages, waits for human approval before any send, sends idempotently, and logs every step. Atomic checkpoint after each step, so if it is stopped halfway on a new task it resumes and finishes without duplicate sends.",
+  "main": "index.js",
+  "scripts": {
+    "test": "python3 test_agent_core.py",
+    "trace-eval": "python3 trace_eval.py",
+    "omega-eval": "omega eval --spec omega.agent.json --suite omega.eval.json --trace-out evidence/omega-trace.json --json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pavithran-R-A/invoice-followup-agent.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Pavithran-R-A/invoice-followup-agent/issues"
+  },
+  "homepage": "https://github.com/Pavithran-R-A/invoice-followup-agent#readme",
+  "dependencies": {
+    "@future-agi/omega": "1.16.0"
+  },
+  "private": true
+}

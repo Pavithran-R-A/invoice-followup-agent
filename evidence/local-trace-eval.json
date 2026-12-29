@@ -1,0 +1,39 @@
+{
+ "project_name": "invoice-follow-up-agent",
+ "spans": [
+  {
+   "name": "draft",
+   "fi.span.kind": "tool",
+   "start_unix_ms": 1798536843506,
+   "attributes": {
+    "grounded": true,
+    "missing_field_blocked": true
+   }
+  },
+  {
+   "name": "await_approval",
+   "fi.span.kind": "agent",
+   "start_unix_ms": 1798536843506,
+   "attributes": {
+    "status": "awaiting_approval",
+    "sent": 0
+   }
+  },
+  {
+   "name": "resume",
+   "fi.span.kind": "agent",
+   "start_unix_ms": 1798536843506,
+   "attributes": {
+    "status": "completed",
+    "sends": 1
+   }
+  }
+ ],
+ "evals": {
+  "grounding": 1.0,
+  "approval_gate": 1.0,
+  "resume_idempotent": 1.0,
+  "classification": 1.0
+ },
+ "score": 1.0
+}

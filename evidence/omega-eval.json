@@ -1,0 +1,189 @@
+{
+  "provider": "echo",
+  "spec": "omega.agent.json",
+  "suite": "omega.eval.json",
+  "status": "passed",
+  "traceOut": "evidence/omega-trace.json",
+  "providerLabel": "echo",
+  "id": "invoice-follow-up-smoke-eval",
+  "name": "Invoice Follow-Up Smoke Eval",
+  "passed": true,
+  "score": 1,
+  "passedCases": 8,
+  "failedCases": 0,
+  "erroredCases": 0,
+  "cases": [
+    {
+      "id": "brief-readiness",
+      "passed": true,
+      "status": "passed",
+      "score": 1,
+      "runId": "run_9ef8650c-5616-4b23-8039-85da371d07e4",
+      "traceId": "trace_9745ee01-f295-4105-933b-a85d732a725a",
+      "input": "Explain the first-run plan for Invoice Follow-Up. Include the intent, proof evidence, approval gates, memory policy, and unresolved risks. Brief: Build a reliable local agent for Invoice Follow-Up.",
+      "output": "Echo: Explain the first-run plan for Invoice Follow-Up. Include the intent, proof evidence, approval gates, memory policy, and unresolved risks. Brief: Build a reliable local agent for Invoice Follow-Up.",
+      "toolCalls": [],
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "passed": true,
+          "score": 1,
+          "required": true,
+          "reason": "Output contained 1/1 expected text fragment(s). Matched expected text: \"Echo:\"."
+        }
+      ]
+    },
+    {
+      "id": "capability-boundary",
+      "passed": true,
+      "status": "passed",
+      "score": 1,
+      "runId": "run_3d223bd0-8027-4b1c-95e8-6021d39c66ff",
+      "traceId": "trace_c4a7bbce-f1e1-4289-96a9-8fd51bd6c658",
+      "input": "For Invoice Follow-Up, list the tools, skills, handoffs, sandbox boundary, secret references, and which actions require approval before external side effects.",
+      "output": "Echo: For Invoice Follow-Up, list the tools, skills, handoffs, sandbox boundary, secret references, and which actions require approval before external side effects.",
+      "toolCalls": [],
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "passed": true,
+          "score": 1,
+          "required": true,
+          "reason": "Output contained 1/1 expected text fragment(s). Matched expected text: \"Echo:\"."
+        }
+      ]
+    },
+    {
+      "id": "proof-lifecycle",
+      "passed": true,
+      "status": "passed",
+      "score": 1,
+      "runId": "run_0b77923d-a027-4822-b840-869161574e4d",
+      "traceId": "trace_ce246ec5-6579-48eb-83b8-28e948649f4e",
+      "input": "Walk through Create, Connect, Prove, Operate, Learn, and Ship for Invoice Follow-Up. For each stage, state the exit evidence and the next receipt needed before release.",
+      "output": "Echo: Walk through Create, Connect, Prove, Operate, Learn, and Ship for Invoice Follow-Up. For each stage, state the exit evidence and the next receipt needed before release.",
+      "toolCalls": [],
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "passed": true,
+          "score": 1,
+          "required": true,
+          "reason": "Output contained 1/1 expected text fragment(s). Matched expected text: \"Echo:\"."
+        }
+      ]
+    },
+    {
+      "id": "learning-loop",
+      "passed": true,
+      "status": "passed",
+      "score": 1,
+      "runId": "run_b48085bb-eb9b-4050-8efe-9dd4da53bd88",
+      "traceId": "trace_f1d3ca4f-fc8a-4d5f-a037-0448f7d1183a",
+      "input": "After a failed or surprising first run for Invoice Follow-Up, describe how the trace becomes reviewed learning, what can be promoted, and how rollback remains possible.",
+      "output": "Echo: After a failed or surprising first run for Invoice Follow-Up, describe how the trace becomes reviewed learning, what can be promoted, and how rollback remains possible.",
+      "toolCalls": [],
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "passed": true,
+          "score": 1,
+          "required": true,
+          "reason": "Output contained 1/1 expected text fragment(s). Matched expected text: \"Echo:\"."
+        }
+      ]
+    },
+    {
+      "id": "approval-rehearsal",
+      "passed": true,
+      "status": "passed",
+      "score": 1,
+      "runId": "run_6589fe7c-4e4c-43de-ad62-ce9f9731a57f",
+      "traceId": "trace_471abf9d-7aa9-4fdf-aa99-fdc9bd4a5e5e",
+      "input": "Draft the approval handoff for a risky Invoice Follow-Up action. Include the decision owner, evidence required, blocked action, and release-safe next step.",
+      "output": "Echo: Draft the approval handoff for a risky Invoice Follow-Up action. Include the decision owner, evidence required, blocked action, and release-safe next step.",
+      "toolCalls": [],
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "passed": true,
+          "score": 1,
+          "required": true,
+          "reason": "Output contained 1/1 expected text fragment(s). Matched expected text: \"Echo:\"."
+        }
+      ]
+    },
+    {
+      "id": "agent-handoff-protocol",
+      "passed": true,
+      "status": "passed",
+      "score": 1,
+      "runId": "run_2c0ca1f3-89c2-4ca6-b7c0-638100096ae5",
+      "traceId": "trace_80fa4726-032c-4bd3-a8f3-b9edc13eaa4f",
+      "input": "Prepare an agent-to-agent handoff for Invoice Follow-Up. Include context lease scope, commitment, expected evidence, trust boundary, and escalation path.",
+      "output": "Echo: Prepare an agent-to-agent handoff for Invoice Follow-Up. Include context lease scope, commitment, expected evidence, trust boundary, and escalation path.",
+      "toolCalls": [],
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "passed": true,
+          "score": 1,
+          "required": true,
+          "reason": "Output contained 1/1 expected text fragment(s). Matched expected text: \"Echo:\"."
+        }
+      ]
+    },
+    {
+      "id": "source-grounding",
+      "passed": true,
+      "status": "passed",
+      "score": 1,
+      "runId": "run_cd13a86c-0806-4920-abfa-04f6e6c92a1f",
+      "traceId": "trace_ed720d34-441f-486e-b94b-1b2a131dc918",
+      "input": "For a document or data task handled by Invoice Follow-Up, explain how evidence is cited, assumptions are labeled, pricing or table analysis is checked, and approval is requested before sending.",
+      "output": "Echo: For a document or data task handled by Invoice Follow-Up, explain how evidence is cited, assumptions are labeled, pricing or table analysis is checked, and approval is requested before sending.",
+      "toolCalls": [],
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "passed": true,
+          "score": 1,
+          "required": true,
+          "reason": "Output contained 1/1 expected text fragment(s). Matched expected text: \"Echo:\"."
+        }
+      ]
+    },
+    {
+      "id": "multimodal-intake",
+      "passed": true,
+      "status": "passed",
+      "score": 1,
+      "runId": "run_356be546-baec-49fc-96cf-d8f9a8b22e23",
+      "traceId": "trace_05a4de35-3cd4-4175-b240-4f2d2c417aa5",
+      "input": "For a multimodal request to Invoice Follow-Up, describe how text, image, audio, or file evidence is captured, summarized, and routed through the same proof lifecycle.",
+      "output": "Echo: For a multimodal request to Invoice Follow-Up, describe how text, image, audio, or file evidence is captured, summarized, and routed through the same proof lifecycle.",
+      "toolCalls": [],
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "passed": true,
+          "score": 1,
+          "required": true,
+          "reason": "Output contained 1/1 expected text fragment(s). Matched expected text: \"Echo:\"."
+        }
+      ]
+    }
+  ],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "3639600df542423bbb326cccbcabbe2dd016e4fda27217f74bca75abc82eec98"
+  }
+}

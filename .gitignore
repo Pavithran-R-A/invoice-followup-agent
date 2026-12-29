@@ -1,0 +1,5 @@
+node_modules/
+.omega/
+__pycache__/
+*.tmp
+checkpoint*.json

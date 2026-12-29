@@ -23,14 +23,26 @@ are reported, never guessed.
 Built for Future AGI Hacks (Track 1, Problem 01) starting 29 Dec 2026 with
 AI assistance (Nadia, Pavithran's Muse agent); entrant Pavithran R A,
 Chennai, India. No pre-15-Dec code reused; invoice-ladder concept only.
-Omega tracing/eval integration pending kit install approval re-confirmation
-(package flagged by an execution-risk check 29 Dec; not installed/run).
+Omega kit @future-agi/omega 1.16.0 installed 29 Dec 2026 after entrant's
+explicit approval (tarball had tripped an execution-risk check).
 
 ## Demo script (≤3 min, faceless)
 0:00 problem + seeded invoices; 0:30 run agent, classification output;
 1:00 approval gate — reject one, approve one; 1:40 kill mid-run, resume,
 show no duplicate send; 2:20 test suite PASS + checkpoint file; 2:45 close.
 
-## Trace/eval screenshot plan
-After Omega/Future AGI integration: trace view of one full run, eval scores
-for grounding (no invented fields) and resume correctness, approval-gate log.
+## Omega tracing/evals (installed 29 Dec 2026)
+```sh
+npm install            # @future-agi/omega 1.16.0, exact
+npx omega validate --spec omega.agent.json --json   # ok:true
+npx omega eval --spec omega.agent.json --suite omega.eval.json --trace-out evidence/omega-trace.json --json
+python3 trace_eval.py  # local spans + grounding/approval/resume evals
+```
+Evidence: `evidence/omega-eval.json` (8/8 smoke cases passed, echo provider,
+score 1 — scaffold proof, not model quality), `evidence/omega-trace.json`,
+`evidence/local-trace-eval.json` (grounding/approval_gate/resume_idempotent/
+classification all 1.0). Future AGI Observe export activates automatically
+when `FI_API_KEY` + `FI_SECRET_KEY` are set in the environment (keys from
+Future AGI Build > Keys; never committed). Without keys, nothing is exported.
+Screenshot plan for submission: Omega eval output, local-trace-eval scores,
+approval-gate + resume demo frames.
