@@ -9,8 +9,12 @@ on a new task it resumes and finishes without duplicate sends.
 ## Run
 ```sh
 python3 agent_core.py        # demo run on seeded invoices
+python3 run_csv.py           # CSV demo on sample_invoices.csv, drafts only, sent=0
 python3 test_agent_core.py   # ALL TESTS PASS expected
 python3 test_hardening.py    # ALL HARDENING TESTS PASS expected
+python3 test_run_csv.py      # CSV demo tests
+python3 test_critic2.py      # BOM CSV / checkpoint recovery tests
+python3 test_critic3.py      # stale-kind resume / corrupt-record repair tests
 ```
 Pure Python 3 stdlib, no API keys, no network.
 
@@ -64,3 +68,5 @@ semantically corrupt checkpoint records recover clean. Tests extended.
 CSV demo 29 Dec 16:09 IST: `python3 run_csv.py` runs sample_invoices.csv (overdue/due-today/upcoming/paid + 1 rejected bad row), drafts only, sent=0; `--approve` simulates human approval. test_run_csv.py PASS.
 
 Critic pass 2, 29 Dec 16:24 IST: Excel BOM CSVs parse (utf-8-sig), checkpoint save creates missing dirs + fsync before atomic replace, corrupt all-done checkpoint without kind completes instead of crashing. test_critic2.py PASS.
+
+Critic pass 3, 29 Dec 2026: stale-kind resume invalidates classify/draft/approval when an invoice's kind changes before send (no stale "upcoming" draft after it turns overdue); corrupt checkpoint draft/send records are repaired and redone instead of crashing; CSV rows with extra fields beyond the header are rejected with a line error. test_critic3.py PASS.
